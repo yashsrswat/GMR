@@ -1,3 +1,10 @@
+# Bio2Bot specific
+/motion_x
+/final_npz
+/sample_npz
+
+
+
 # Python
 *.egg-info/
 __pycache__/

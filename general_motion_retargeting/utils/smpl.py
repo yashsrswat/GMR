@@ -12,7 +12,31 @@ def load_smpl_file(smpl_file):
     return smpl_data
 
 def load_smplx_file(smplx_file, smplx_body_model_path):
-    smplx_data = np.load(smplx_file, allow_pickle=True)
+    # ad hoc json file detector
+    if smplx_file.endswith('.json'):
+        import json
+        with open(smplx_file, 'r') as f:
+            smplx_data = json.load(f)
+        annotations = smplx_data['annotations']
+        T = len(annotations)
+        root_orient = np.zeros((T, 3))
+        pose_body = np.zeros((T, 63))
+        trans = np.zeros((T, 3))
+        for i, ann in enumerate(annotations):
+            sp = ann["smplx_params"]
+            root_orient[i] = sp["root_orient"]
+            pose_body[i] = sp["pose_body"]
+            trans[i] = sp["trans"]
+        smplx_data = {
+            "pose_body": pose_body,
+            "betas": np.array(annotations[0]["smplx_params"]["betas"]),
+            "root_orient": root_orient,
+            "trans": trans,
+            "gender": "neutral",
+        }
+    else:
+        smplx_data = np.load(smplx_file, allow_pickle=True)
+
     body_model = smplx.create(
         smplx_body_model_path,
         "smplx",
